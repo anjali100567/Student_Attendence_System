@@ -1,0 +1,543 @@
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Space+Mono:wght@400;700&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0f1117;--surface:#181c27;--surface2:#1e2333;--border:#2a2f45;
+  --accent:#6c72ff;--accent2:#3ecf8e;--danger:#ff5555;--warn:#ffb347;
+  --text:#e8eaf2;--muted:#7a7f9a;--font:'DM Sans',sans-serif;--mono:'Space Mono',monospace;
+}
+body{margin:0;padding:0;font-family:var(--font);background:var(--bg);color:var(--text);height:100vh;overflow:hidden}
+.app{display:grid;grid-template-columns:220px 1fr 320px;height:100%;width:100%;overflow:hidden}
+.sidebar{background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;padding:0}
+.logo{padding:20px 18px 16px;border-bottom:1px solid var(--border)}
+.logo h1{font-size:15px;font-weight:600;letter-spacing:0.5px;color:var(--text)}
+.logo span{font-size:11px;color:var(--accent);font-family:var(--mono);letter-spacing:1px}
+.nav-section{padding:16px 12px 8px;font-size:10px;font-weight:600;letter-spacing:1.5px;color:var(--muted);text-transform:uppercase}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:8px;margin:1px 8px;cursor:pointer;font-size:13px;color:var(--muted);transition:all .15s}
+.nav-item:hover{background:var(--surface2);color:var(--text)}
+.nav-item.active{background:rgba(108,114,255,.15);color:var(--accent)}
+.nav-item svg{width:15px;height:15px;flex-shrink:0}
+.stat-card{margin:8px;padding:14px;background:var(--surface2);border-radius:10px;border:1px solid var(--border)}
+.stat-card .label{font-size:11px;color:var(--muted);margin-bottom:4px}
+.stat-card .val{font-size:22px;font-weight:600;font-family:var(--mono)}
+.stat-card.green .val{color:var(--accent2)}
+.stat-card.blue .val{color:var(--accent)}
+.main{display:flex;flex-direction:column;overflow:hidden}
+.topbar{padding:14px 24px;border-bottom:1px solid var(--border);background:var(--surface);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-shrink:0}
+.topbar h2{font-size:16px;font-weight:600}
+.topbar-right{display:flex;gap:8px;align-items:center}
+.btn{padding:7px 14px;border-radius:7px;font-size:12px;font-weight:500;cursor:pointer;border:1px solid var(--border);background:var(--surface2);color:var(--text);font-family:var(--font);transition:all .15s}
+.btn:hover{background:var(--border)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{background:#5a60ee}
+.btn.success{background:var(--accent2);border-color:var(--accent2);color:#0f1117}
+.btn.danger{background:var(--danger);border-color:var(--danger);color:#fff}
+.content{flex:1;overflow-y:auto;padding:20px 24px}
+.class-tabs{display:flex;gap:6px;margin-bottom:18px;flex-wrap:wrap}
+.class-tab{padding:6px 14px;border-radius:20px;font-size:12px;font-weight:500;cursor:pointer;border:1px solid var(--border);background:var(--surface2);color:var(--muted);transition:all .15s}
+.class-tab.active{background:var(--accent);border-color:var(--accent);color:#fff}
+.class-tab:hover:not(.active){color:var(--text)}
+.date-bar{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.date-bar input[type=date]{background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:6px 10px;border-radius:7px;font-size:12px;font-family:var(--font)}
+.date-bar input[type=date]:focus{outline:none;border-color:var(--accent)}
+.student-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:10px}
+.student-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px;cursor:pointer;transition:all .15s;user-select:none;position:relative}
+.student-card:hover{border-color:var(--accent);transform:translateY(-1px)}
+.student-card.present{border-color:var(--accent2);background:rgba(62,207,142,.06)}
+.student-card.absent{border-color:var(--danger);background:rgba(255,85,85,.06)}
+.student-card.late{border-color:var(--warn);background:rgba(255,179,71,.06)}
+.student-avatar{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;margin-bottom:8px;font-family:var(--mono)}
+.student-name{font-size:13px;font-weight:500;margin-bottom:2px}
+.student-id{font-size:10px;color:var(--muted);font-family:var(--mono)}
+.status-badge{position:absolute;top:10px;right:10px;font-size:9px;padding:3px 7px;border-radius:10px;font-weight:600;letter-spacing:.5px;text-transform:uppercase}
+.badge-present{background:rgba(62,207,142,.2);color:var(--accent2)}
+.badge-absent{background:rgba(255,85,85,.2);color:var(--danger)}
+.badge-late{background:rgba(255,179,71,.2);color:var(--warn)}
+.badge-none{background:var(--surface2);color:var(--muted)}
+.bulk-bar{display:flex;gap:8px;margin-bottom:16px;padding:12px;background:var(--surface);border-radius:8px;border:1px solid var(--border);align-items:center;flex-wrap:wrap}
+.bulk-bar span{font-size:12px;color:var(--muted);margin-right:4px}
+.section-title{font-size:13px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:12px;display:block}
+.table-wrap{background:var(--surface);border:1px solid var(--border);border-radius:10px;overflow:hidden}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{padding:10px 14px;text-align:left;color:var(--muted);font-weight:500;border-bottom:1px solid var(--border);background:var(--surface2)}
+td{padding:10px 14px;border-bottom:1px solid rgba(42,47,69,.5)}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:var(--surface2)}
+.pct-bar{width:80px;height:5px;background:var(--border);border-radius:3px;display:inline-block;vertical-align:middle;margin-right:6px}
+.pct-fill{height:100%;border-radius:3px;transition:width .3s}
+.page-hidden{display:none}
+.chatpanel{background:var(--surface);border-left:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden}
+.chat-header{padding:14px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;flex-shrink:0}
+.ai-dot{width:8px;height:8px;border-radius:50%;background:var(--accent2);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.chat-header h3{font-size:13px;font-weight:600}
+.chat-header span{font-size:10px;color:var(--muted)}
+.chat-msgs{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:90%;font-size:12px;line-height:1.5}
+.msg.ai{align-self:flex-start}
+.msg.user{align-self:flex-end}
+.msg-bubble{padding:10px 13px;border-radius:10px;line-height:1.6}
+.msg.ai .msg-bubble{background:var(--surface2);border:1px solid var(--border);color:var(--text)}
+.msg.user .msg-bubble{background:var(--accent);color:#fff}
+.msg-time{font-size:9px;color:var(--muted);margin-top:3px;font-family:var(--mono)}
+.msg.user .msg-time{text-align:right}
+.chat-input-area{padding:12px;border-top:1px solid var(--border);flex-shrink:0}
+.chat-input-wrap{display:flex;gap:7px;align-items:flex-end}
+.chat-input{flex:1;background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:9px 12px;border-radius:8px;font-size:12px;font-family:var(--font);resize:none;max-height:80px;outline:none}
+.chat-input:focus{border-color:var(--accent)}
+.chat-send{width:34px;height:34px;border-radius:8px;background:var(--accent);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.chat-send:hover{background:#5a60ee}
+.chat-send svg{width:14px;height:14px}
+.quick-btns{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px}
+.quick-btn{font-size:10px;padding:4px 8px;border-radius:12px;background:var(--surface2);border:1px solid var(--border);color:var(--muted);cursor:pointer;font-family:var(--font)}
+.quick-btn:hover{color:var(--text);border-color:var(--accent)}
+.typing{display:flex;gap:4px;align-items:center;padding:10px 13px;background:var(--surface2);border:1px solid var(--border);border-radius:10px;width:50px}
+.typing span{width:5px;height:5px;border-radius:50%;background:var(--muted);animation:bounce .9s infinite}
+.typing span:nth-child(2){animation-delay:.15s}
+.typing span:nth-child(3){animation-delay:.3s}
+@keyframes bounce{0%,80%,100%{transform:translateY(0)}40%{transform:translateY(-5px)}}
+.modal-overlay{position:absolute;inset:0;background:rgba(0,0,0,.7);z-index:100;display:flex;align-items:center;justify-content:center;min-height:400px}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:24px;width:360px;max-width:90%}
+.modal h3{font-size:15px;font-weight:600;margin-bottom:16px}
+.form-group{margin-bottom:12px}
+.form-group label{font-size:11px;color:var(--muted);display:block;margin-bottom:5px;font-weight:500;letter-spacing:.5px;text-transform:uppercase}
+.form-group input,.form-group select{width:100%;background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:8px 11px;border-radius:7px;font-size:13px;font-family:var(--font);outline:none}
+.form-group input:focus,.form-group select:focus{border-color:var(--accent)}
+.modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:20px}
+.report-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px}
+.metric-box{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px}
+.metric-box .m-label{font-size:11px;color:var(--muted);margin-bottom:4px}
+.metric-box .m-val{font-size:24px;font-weight:700;font-family:var(--mono)}
+.metric-box .m-sub{font-size:11px;color:var(--muted);margin-top:2px}
+.chart-bar-row{display:flex;align-items:center;gap:10px;margin-bottom:8px;font-size:12px}
+.chart-bar-row .cbl{width:80px;color:var(--muted);text-align:right;flex-shrink:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chart-bar-row .cb{flex:1;height:18px;background:var(--surface2);border-radius:4px;overflow:hidden}
+.chart-bar-row .cbf{height:100%;border-radius:4px;transition:width .5s}
+.chart-bar-row .cbv{width:36px;text-align:right;color:var(--muted);flex-shrink:0}
+.toast-wrap{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);z-index:200;pointer-events:none}
+.toast{background:var(--surface2);border:1px solid var(--border);padding:10px 18px;border-radius:8px;font-size:12px;animation:fadeup .3s ease;white-space:nowrap}
+@keyframes fadeup{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.footer{padding:14px 24px;border-top:1px solid var(--border);background:var(--surface);text-align:center;font-size:11px;color:var(--muted);flex-shrink:0;display:flex;justify-content:space-between;align-items:center}
+.footer-links{display:flex;gap:12px}
+.footer-links a{color:var(--accent);text-decoration:none;transition:color .15s}
+.footer-links a:hover{color:#8b91ff}
+.search-bar{display:flex;align-items:center;background:var(--surface2);border:1px solid var(--border);border-radius:7px;padding:6px 10px;gap:8px}
+.search-bar svg{width:14px;height:14px;color:var(--muted)}
+.search-bar input{background:transparent;border:none;color:var(--text);font-size:12px;font-family:var(--font);outline:none;width:160px}
+.user-profile{display:flex;align-items:center;gap:10px;padding:14px;border-top:1px solid var(--border);margin-top:auto}
+.user-avatar{width:32px;height:32px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:12px;flex-shrink:0}
+.user-info{display:flex;flex-direction:column;overflow:hidden}
+.user-name{font-size:12px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.user-role{font-size:10px;color:var(--muted)}
+.page-wrapper{display:flex;flex-direction:column;flex:1;min-height:0;width:100%}
+</style>
+
+<div style="position:relative;height:100%;width:100%">
+<div class="app" id="app">
+  <aside class="sidebar">
+    <div class="logo">
+      <h1>AttendAI</h1>
+      <span>Smart Classroom</span>
+    </div>
+    <div class="nav-section">Navigation</div>
+    <div class="nav-item active" onclick="showPage('attendance')" id="nav-attendance">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+      Take Attendance
+    </div>
+    <div class="nav-item" onclick="showPage('students')" id="nav-students">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+      Students
+    </div>
+    <div class="nav-item" onclick="showPage('reports')" id="nav-reports">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+      Reports
+    </div>
+    <div style="flex:1"></div>
+    <div class="stat-card green">
+      <div class="label">Today's Attendance</div>
+      <div class="val" id="sidebar-pct">—</div>
+    </div>
+    <div class="stat-card blue" style="margin-top:0">
+      <div class="label">Total Students</div>
+      <div class="val" id="sidebar-total">0</div>
+    </div>
+    <div class="user-profile">
+      <div class="user-avatar">T</div>
+      <div class="user-info">
+        <span class="user-name">Prof. Teacher</span>
+        <span class="user-role">Administrator</span>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div id="page-attendance" class="page-wrapper">
+      <div class="topbar">
+        <h2>Take Attendance</h2>
+        <div class="topbar-right">
+          <div class="search-bar">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+            <input type="text" id="search-grid" placeholder="Search students..." onkeyup="filterGrid()">
+          </div>
+          <button class="btn" onclick="openAddStudentModal()">+ Add Student</button>
+          <button class="btn success" onclick="saveAttendance()">Save Session</button>
+        </div>
+      </div>
+      <div class="content">
+        <div class="class-tabs" id="class-tabs"></div>
+        <div class="date-bar">
+          <input type="date" id="attend-date" />
+          <span style="font-size:12px;color:var(--muted)" id="session-info"></span>
+        </div>
+        <div class="bulk-bar">
+          <span>Mark all:</span>
+          <button class="btn success" onclick="markAll('present')">Present</button>
+          <button class="btn danger" onclick="markAll('absent')">Absent</button>
+          <button class="btn" style="color:var(--warn);border-color:var(--warn)" onclick="markAll('late')">Late</button>
+          <button class="btn" onclick="markAll(null)" style="margin-left:auto">Clear All</button>
+        </div>
+        <div class="student-grid" id="student-grid"></div>
+      </div>
+    </div>
+
+    <div id="page-students" class="page-wrapper page-hidden">
+      <div class="topbar">
+        <h2>Student Roster</h2>
+        <div class="topbar-right">
+          <div class="search-bar">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+            <input type="text" id="search-roster" placeholder="Search roster..." onkeyup="filterRoster()">
+          </div>
+          <button class="btn" onclick="openAddStudentModal()">+ Add Student</button>
+        </div>
+      </div>
+      <div class="content">
+        <div class="class-tabs" id="class-tabs2"></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Name</th><th>ID</th><th>Class</th><th>Present</th><th>Absent</th><th>Late</th><th>Rate</th><th></th></tr></thead>
+            <tbody id="roster-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div id="page-reports" class="page-wrapper page-hidden">
+      <div class="topbar">
+        <h2>Attendance Reports</h2>
+        <div class="topbar-right">
+          <select id="report-class" class="btn" onchange="renderReports()" style="padding:7px 10px"></select>
+          <button class="btn" onclick="exportCSV()">Export to CSV</button>
+        </div>
+      </div>
+      <div class="content">
+        <div class="report-grid">
+          <div class="metric-box"><div class="m-label">Average Rate</div><div class="m-val" id="r-avg" style="color:var(--accent2)">—</div><div class="m-sub">across all students</div></div>
+          <div class="metric-box"><div class="m-label">At-Risk Students</div><div class="m-val" id="r-risk" style="color:var(--danger)">—</div><div class="m-sub">below 75% attendance</div></div>
+          <div class="metric-box"><div class="m-label">Sessions Recorded</div><div class="m-val" id="r-sessions" style="color:var(--accent)">—</div><div class="m-sub">total classes</div></div>
+          <div class="metric-box"><div class="m-label">Perfect Attendance</div><div class="m-val" id="r-perfect" style="color:var(--warn)">—</div><div class="m-sub">100% present</div></div>
+        </div>
+        <span class="section-title">Attendance by Student</span>
+        <div id="bar-chart" style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px"></div>
+      </div>
+    </div>
+    <footer class="footer">
+      <span>&copy; 2026 AttendAI System. All rights reserved.</span>
+      <div class="footer-links">
+        <a href="#">Privacy</a>
+        <a href="#">Terms</a>
+        <a href="#">Help & Support</a>
+      </div>
+    </footer>
+  </main>
+
+  <aside class="chatpanel">
+    <div class="chat-header">
+      <div class="ai-dot"></div>
+      <div>
+        <h3>AI Assistant</h3>
+        <span>Powered by Claude</span>
+      </div>
+    </div>
+    <div class="chat-msgs" id="chat-msgs"></div>
+    <div class="chat-input-area">
+      <div class="quick-btns">
+        <div class="quick-btn" onclick="quickAsk('Who has low attendance?')">Low attendance?</div>
+        <div class="quick-btn" onclick="quickAsk('Summary for today')">Today summary</div>
+        <div class="quick-btn" onclick="quickAsk('Who was absent most?')">Most absent</div>
+        <div class="quick-btn" onclick="quickAsk('Generate attendance report')">Full report</div>
+      </div>
+      <div class="chat-input-wrap">
+        <textarea class="chat-input" id="chat-input" rows="1" placeholder="Ask about attendance..." onkeydown="chatKeydown(event)"></textarea>
+        <button class="chat-send" onclick="sendChat()">
+          <svg viewBox="0 0 24 24" fill="white"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+        </button>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<div id="modal-overlay" style="display:none;position:absolute;inset:0;background:rgba(0,0,0,.7);z-index:100;display:none;align-items:center;justify-content:center;min-height:600px">
+  <div class="modal">
+    <h3>Add New Student</h3>
+    <div class="form-group"><label>Full Name</label><input type="text" id="m-name" placeholder="e.g. Alice Johnson" /></div>
+    <div class="form-group"><label>Student ID</label><input type="text" id="m-id" placeholder="e.g. STU-016" /></div>
+    <div class="form-group"><label>Class</label><select id="m-class"><option value="CS101">CS101</option><option value="MATH201">MATH201</option><option value="ENG301">ENG301</option><option value="PHY102">PHY102</option></select></div>
+    <div class="form-group"><label>Email</label><input type="email" id="m-email" placeholder="e.g. alice@school.edu" /></div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal()">Cancel</button>
+      <button class="btn primary" onclick="addStudent()">Add Student</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-wrap" id="toast-wrap"></div>
+</div>
+
+<script>
+const INITCOLS=['rgba(108,114,255,.2)','rgba(62,207,142,.2)','rgba(255,85,85,.2)','rgba(255,179,71,.2)','rgba(167,139,250,.2)','rgba(56,189,248,.2)'];
+const INITTEXT=['#6c72ff','#3ecf8e','#ff5555','#ffb347','#a78bfa','#38bdf8'];
+let students=[
+  {id:'STU-001',name:'Aisha Patel',class:'CS101',email:'aisha@school.edu'},
+  {id:'STU-002',name:'Marcus Chen',class:'CS101',email:'marcus@school.edu'},
+  {id:'STU-003',name:'Sofia Rodriguez',class:'CS101',email:'sofia@school.edu'},
+  {id:'STU-004',name:'Liam O\'Brien',class:'CS101',email:'liam@school.edu'},
+  {id:'STU-005',name:'Priya Sharma',class:'CS101',email:'priya@school.edu'},
+  {id:'STU-006',name:'Noah Williams',class:'CS101',email:'noah@school.edu'},
+  {id:'STU-007',name:'Emma Davis',class:'MATH201',email:'emma@school.edu'},
+  {id:'STU-008',name:'James Wilson',class:'MATH201',email:'james@school.edu'},
+  {id:'STU-009',name:'Aria Kim',class:'MATH201',email:'aria@school.edu'},
+  {id:'STU-010',name:'Carlos Mendez',class:'MATH201',email:'carlos@school.edu'},
+  {id:'STU-011',name:'Zoe Taylor',class:'ENG301',email:'zoe@school.edu'},
+  {id:'STU-012',name:'Ethan Brown',class:'ENG301',email:'ethan@school.edu'},
+  {id:'STU-013',name:'Maya Johnson',class:'ENG301',email:'maya@school.edu'},
+  {id:'STU-014',name:'Ryan Lee',class:'PHY102',email:'ryan@school.edu'},
+  {id:'STU-015',name:'Isabelle Martin',class:'PHY102',email:'isabelle@school.edu'},
+];
+let attendance={};
+let activeClass='CS101';
+const classes=['CS101','MATH201','ENG301','PHY102'];
+const today=new Date().toISOString().split('T')[0];
+function initAttendance(){
+  const dates=['2025-01-06','2025-01-07','2025-01-08','2025-01-09','2025-01-10'];
+  students.forEach(s=>{dates.forEach(d=>{if(!attendance[d])attendance[d]={};const r=Math.random();attendance[d][s.id]=r>0.15?'present':r>0.05?'absent':'late';});});
+}
+initAttendance();
+function getInitials(n){return n.split(' ').map(w=>w[0]).join('').substring(0,2).toUpperCase()}
+function getCI(id){return parseInt(id.replace(/\D/g,''))%INITCOLS.length}
+function initDate(){const el=document.getElementById('attend-date');el.value=today;el.addEventListener('change',renderGrid);}
+function renderClassTabs(){
+  ['class-tabs','class-tabs2'].forEach(id=>{const el=document.getElementById(id);if(!el)return;el.innerHTML=classes.map(c=>`<div class="class-tab ${c===activeClass?'active':''}" onclick="setClass('${c}')">${c}</div>`).join('');});
+  const rc=document.getElementById('report-class');if(rc){rc.innerHTML=['All',...classes].map(c=>`<option>${c}</option>`).join('')}
+}
+function setClass(c){activeClass=c;renderClassTabs();renderGrid();renderRoster();renderReports()}
+function renderGrid(){
+  const date=document.getElementById('attend-date').value;
+  const cs=students.filter(s=>s.class===activeClass);
+  const dd=attendance[date]||{};
+  const cnt=cs.filter(s=>dd[s.id]).length;
+  document.getElementById('session-info').textContent=`${cnt}/${cs.length} marked`;
+  document.getElementById('student-grid').innerHTML=cs.map(s=>{
+    const ci=getCI(s.id);const st=dd[s.id]||null;
+    return`<div class="student-card${st?' '+st:''}" onclick="cycleStatus('${s.id}')">
+      <span class="status-badge badge-${st||'none'}">${st||'—'}</span>
+      <div class="student-avatar" style="background:${INITCOLS[ci]};color:${INITTEXT[ci]}">${getInitials(s.name)}</div>
+      <div class="student-name">${s.name}</div>
+      <div class="student-id">${s.id}</div>
+    </div>`;
+  }).join('');
+  updateSidebar();
+}
+function cycleStatus(sid){
+  const date=document.getElementById('attend-date').value;
+  if(!attendance[date])attendance[date]={};
+  const cur=attendance[date][sid];
+  const next=cur==='present'?'absent':cur==='absent'?'late':cur==='late'?null:'present';
+  if(next)attendance[date][sid]=next;else delete attendance[date][sid];
+  renderGrid();
+}
+function markAll(status){
+  const date=document.getElementById('attend-date').value;
+  if(!attendance[date])attendance[date]={};
+  students.filter(s=>s.class===activeClass).forEach(s=>{if(status)attendance[date][s.id]=status;else delete attendance[date][s.id];});
+  renderGrid();
+}
+function saveAttendance(){showToast('Attendance session saved!');renderRoster();renderReports();}
+function updateSidebar(){
+  const dd=attendance[document.getElementById('attend-date').value]||{};
+  const p=Object.values(dd).filter(v=>v==='present').length;
+  const t=students.length;
+  document.getElementById('sidebar-pct').textContent=(t?Math.round(p/t*100):0)+'%';
+  document.getElementById('sidebar-total').textContent=t;
+}
+function renderRoster(){
+  const filtered=students.filter(s=>s.class===activeClass);
+  document.getElementById('roster-body').innerHTML=filtered.map(s=>{
+    const recs=Object.values(attendance).map(d=>d[s.id]).filter(Boolean);
+    const p=recs.filter(v=>v==='present').length,a=recs.filter(v=>v==='absent').length,l=recs.filter(v=>v==='late').length;
+    const rate=recs.length?Math.round(p/recs.length*100):0;
+    const rc=rate>=80?'var(--accent2)':rate>=60?'var(--warn)':'var(--danger)';
+    return`<tr>
+      <td><strong>${s.name}</strong></td>
+      <td style="font-family:var(--mono);font-size:11px;color:var(--muted)">${s.id}</td>
+      <td><span style="background:rgba(108,114,255,.15);color:var(--accent);padding:3px 8px;border-radius:10px;font-size:11px">${s.class}</span></td>
+      <td style="color:var(--accent2)">${p}</td><td style="color:var(--danger)">${a}</td><td style="color:var(--warn)">${l}</td>
+      <td><span class="pct-bar"><span class="pct-fill" style="width:${rate}%;background:${rc}"></span></span><span style="color:${rc};font-weight:600;font-size:11px">${rate}%</span></td>
+      <td><button class="btn" style="padding:4px 8px;font-size:10px" onclick="removeStudent('${s.id}')">Remove</button></td>
+    </tr>`;
+  }).join('');
+}
+function removeStudent(id){students=students.filter(s=>s.id!==id);renderGrid();renderRoster();renderReports();updateSidebar();showToast('Student removed');}
+function renderReports(){
+  const rc=document.getElementById('report-class')?.value;
+  const filtered=(!rc||rc==='All')?students:students.filter(s=>s.class===rc);
+  const data=filtered.map(s=>{
+    const recs=Object.values(attendance).map(d=>d[s.id]).filter(Boolean);
+    const p=recs.filter(v=>v==='present').length;
+    return{...s,rate:recs.length?Math.round(p/recs.length*100):0};
+  });
+  const avg=data.length?Math.round(data.reduce((a,s)=>a+s.rate,0)/data.length):0;
+  document.getElementById('r-avg').textContent=avg+'%';
+  document.getElementById('r-risk').textContent=data.filter(s=>s.rate<75).length;
+  document.getElementById('r-sessions').textContent=new Set(Object.keys(attendance)).size;
+  document.getElementById('r-perfect').textContent=data.filter(s=>s.rate===100).length;
+  document.getElementById('bar-chart').innerHTML=[...data].sort((a,b)=>b.rate-a.rate).map(s=>{
+    const c=s.rate>=80?'#3ecf8e':s.rate>=60?'#ffb347':'#ff5555';
+    return`<div class="chart-bar-row"><div class="cbl" title="${s.name}">${s.name.split(' ')[0]}</div><div class="cb"><div class="cbf" style="width:${s.rate}%;background:${c}"></div></div><div class="cbv">${s.rate}%</div></div>`;
+  }).join('');
+}
+function filterGrid() {
+  const query = document.getElementById('search-grid').value.toLowerCase();
+  const cards = document.querySelectorAll('.student-card');
+  cards.forEach(card => {
+    const name = card.querySelector('.student-name').textContent.toLowerCase();
+    const id = card.querySelector('.student-id').textContent.toLowerCase();
+    card.style.display = (name.includes(query) || id.includes(query)) ? '' : 'none';
+  });
+}
+function filterRoster() {
+  const query = document.getElementById('search-roster').value.toLowerCase();
+  const rows = document.querySelectorAll('#roster-body tr');
+  rows.forEach(row => {
+    const text = row.textContent.toLowerCase();
+    row.style.display = text.includes(query) ? '' : 'none';
+  });
+}
+function exportCSV() {
+  const rc = document.getElementById('report-class')?.value;
+  const filtered = (!rc || rc === 'All') ? students : students.filter(s => s.class === rc);
+  const dates = Object.keys(attendance).sort();
+  
+  let csv = 'ID,Name,Class,' + dates.join(',') + ',Rate\n';
+  
+  filtered.forEach(s => {
+    const recs = dates.map(d => attendance[d]?[s.id] : undefined).map(v => v || '');
+    const p = recs.filter(v => v === 'present').length;
+    const total = recs.filter(Boolean).length;
+    const rate = total ? Math.round(p / total * 100) : 0;
+    csv += `${s.id},${s.name},${s.class},${recs.join(',')},${rate}%\n`;
+  });
+  
+  const blob = new Blob([csv], { type: 'text/csv' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `attendance_report_${rc||'All'}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('Report exported successfully!');
+}
+function showPage(page){
+  ['attendance','students','reports'].forEach(p=>{
+    document.getElementById('page-'+p).classList.toggle('page-hidden',p!==page);
+    document.getElementById('nav-'+p).classList.toggle('active',p===page);
+  });
+  if(page==='students')renderRoster();
+  if(page==='reports'){renderReports();renderClassTabs();}
+}
+function openAddStudentModal(){const m=document.getElementById('modal-overlay');m.style.display='flex';}
+function closeModal(){document.getElementById('modal-overlay').style.display='none';}
+function addStudent(){
+  const name=document.getElementById('m-name').value.trim();
+  const id=document.getElementById('m-id').value.trim();
+  const cls=document.getElementById('m-class').value;
+  const email=document.getElementById('m-email').value.trim();
+  if(!name||!id){showToast('Please fill name and ID');return;}
+  students.push({id,name,class:cls,email});
+  closeModal();renderGrid();renderRoster();updateSidebar();showToast('Student added!');
+}
+let chatHistory=[];
+function addMsg(role,text){
+  const msgs=document.getElementById('chat-msgs');
+  const now=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+  const div=document.createElement('div');div.className=`msg ${role}`;
+  div.innerHTML=`<div class="msg-bubble">${text}</div><div class="msg-time">${now}</div>`;
+  msgs.appendChild(div);msgs.scrollTop=msgs.scrollHeight;
+}
+function showTyping(){
+  const msgs=document.getElementById('chat-msgs');
+  const div=document.createElement('div');div.className='msg ai';div.id='typing-ind';
+  div.innerHTML='<div class="typing"><span></span><span></span><span></span></div>';
+  msgs.appendChild(div);msgs.scrollTop=msgs.scrollHeight;
+}
+function hideTyping(){const el=document.getElementById('typing-ind');if(el)el.remove();}
+function buildContext(){
+  const date=document.getElementById('attend-date')?.value||today;
+  const dd=attendance[date]||{};
+  const stats=students.map(s=>{
+    const recs=Object.values(attendance).map(d=>d[s.id]).filter(Boolean);
+    const p=recs.filter(v=>v==='present').length,a=recs.filter(v=>v==='absent').length,l=recs.filter(v=>v==='late').length;
+    const rate=recs.length?Math.round(p/recs.length*100):0;
+    return`${s.name}(${s.id},${s.class}):${rate}% rate,${p}P/${a}A/${l}L,today:${dd[s.id]||'not marked'}`;
+  }).join('\n');
+  return`Total:${students.length} students. Classes:${classes.join(',')}. Sessions:${Object.keys(attendance).length}. Date:${date}.\n${stats}`;
+}
+async function sendChat(){
+  const input=document.getElementById('chat-input');
+  const text=input.value.trim();if(!text)return;
+  input.value='';addMsg('user',text);chatHistory.push({role:'user',content:text});showTyping();
+  
+  setTimeout(() => {
+    hideTyping();
+    const lowerText = text.toLowerCase();
+    let reply = "I'm a smart AI assistant! I can help you manage attendance, but I am currently running in simulation mode without an API key. Try asking about 'low attendance', 'today summary', or 'full report'.";
+    
+    if (lowerText.includes('low attendance') || lowerText.includes('risk') || lowerText.includes('absent most')) {
+      const atRisk = students.map(s=>{
+        const recs=Object.values(attendance).map(d=>d[s.id]||'').filter(Boolean);
+        const p=recs.filter(v=>v==='present').length;
+        return {name:s.name, rate:recs.length?Math.round(p/recs.length*100):0};
+      }).filter(s=>s.rate<75);
+      
+      if (atRisk.length === 0) {
+        reply = "Great news! Currently, no students are at risk (below 75% attendance).";
+      } else {
+        reply = "Here are the students with low attendance:<br>" + atRisk.map(s => `• ${s.name} (${s.rate}%)`).join("<br>");
+      }
+    } else if (lowerText.includes('today') || lowerText.includes('summary')) {
+      const date = document.getElementById('attend-date')?.value || today;
+      const dd = attendance[date] || {};
+      const p = Object.values(dd).filter(v=>v==='present').length;
+      const a = Object.values(dd).filter(v=>v==='absent').length;
+      const l = Object.values(dd).filter(v=>v==='late').length;
+      reply = `Here is the summary for ${date}:<br>• Present: ${p}<br>• Absent: ${a}<br>• Late: ${l}<br>Total Marked: ${p+a+l}/${students.length}`;
+    } else if (lowerText.includes('report') || lowerText.includes('generate')) {
+      reply = "I've analyzed the latest records. To see full details, go to the <b>Reports</b> tab where you can also download a CSV export of all classes.";
+    }
+
+    chatHistory.push({role:'assistant',content:reply});
+    if(chatHistory.length>20)chatHistory=chatHistory.slice(-20);
+    addMsg('ai',reply);
+  }, 1000);
+}
+function quickAsk(q){document.getElementById('chat-input').value=q;sendChat();}
+function chatKeydown(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendChat();}}
+function showToast(msg){
+  const w=document.getElementById('toast-wrap');
+  const t=document.createElement('div');t.className='toast';t.textContent=msg;
+  w.appendChild(t);setTimeout(()=>t.remove(),2500);
+}
+initDate();renderClassTabs();renderGrid();updateSidebar();
+setTimeout(()=>addMsg('ai','Hello! I\'m your AI attendance assistant. I can analyze patterns, flag at-risk students, and answer questions about your class data. Try a quick question!'),400);
+</script>
